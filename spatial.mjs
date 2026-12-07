@@ -11,12 +11,12 @@ const number = (n, digits = 1) => n === null || n === undefined || !Number.isFin
 const hour = t => new Date(t).toLocaleTimeString('ko-KR', {timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false});
 export function startSpatial({ onLocation }) {
   let map, selectedMarker, zoneLayer, forecast = null, point = null, lastZones = [], controller, revision = 0;
-  function clearWeather(message = '선택 위치의 예보를 조회해 주세요.') {
+  function clearWeather(message = '예보 상태: 미조회') {
     controller?.abort(); revision++; forecast = null;
     ['weatherTemp','weatherGust','weatherRain3','weatherRain12','modelElevation'].forEach(id => $(id).textContent = '—');
-    $('weatherBadge').textContent = '조회 전'; $('weatherTime').textContent = '조회 버튼을 눌러 주세요';
+    $('weatherBadge').textContent = '조회 전'; $('weatherTime').textContent = '조회 상태: 미조회';
     $('weatherStatus').textContent = message;
-    $('weatherChart').innerHTML = '<p class="help">선택 위치의 예보 조회 후 표시됩니다.</p>';
+    $('weatherChart').innerHTML = '<p class="help">표시 항목: 시간별 강수 · 돌풍 · 기온</p>';
     $('fetchWeather').disabled = false;
   }
   function drawZones() {
@@ -30,7 +30,7 @@ export function startSpatial({ onLocation }) {
     lastZones = zones; drawZones();
     const lat = input.lat, lon = input.lon;
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-      if (point) clearWeather('좌표를 입력하거나 지도에서 위치를 선택해 주세요.');
+      if (point) clearWeather('위치 상태: 좌표 미입력');
       point = null; selectedMarker?.remove(); selectedMarker = null;
       $('mapCoords').textContent = '좌표 미입력'; $('mapLocation').textContent = input.name;
       $('externalMap').hidden = true; return;
@@ -42,7 +42,7 @@ export function startSpatial({ onLocation }) {
     $('mapLocation').textContent = input.name;
     $('mapCoords').textContent = `${Math.abs(lat).toFixed(5)}°${lat<0?'S':'N'} · ${Math.abs(lon).toFixed(5)}°${lon<0?'W':'E'}`;
     $('externalMap').href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=12/${lat}/${lon}`;
-    if (changed) { clearWeather(); $('locationNote').textContent='선택한 좌표의 참고 위치입니다. 지형·사업 경계·위험도를 추정하지 않습니다.'; }
+    if (changed) { clearWeather(); $('locationNote').textContent='위치 유형: 참고점 / 사업·위험구역 경계: 미표시'; }
     if (map && changed) {
       selectedMarker?.remove(); selectedMarker = L.circleMarker([lat,lon],{radius:10,color:'#fff',weight:3,fillColor:'#f16a3a',fillOpacity:1}).addTo(map);
       map.setView([lat,lon],map.getZoom(),{animate:false});
@@ -71,8 +71,8 @@ export function startSpatial({ onLocation }) {
     document.querySelectorAll('[data-place]').forEach(x=>x.classList.toggle('selected',x===b));
   });
   $('fetchWeather').onclick = async () => {
-    if (!point) { $('weatherStatus').textContent='좌표를 먼저 선택해 주세요.';return; }
-    clearWeather('기상모델 예보를 조회하고 있습니다…');
+    if (!point) { $('weatherStatus').textContent='조회 조건: 좌표 입력 필요';return; }
+    clearWeather('조회 상태: 요청 중');
     const requestRevision=revision, requested={lat:point.lat,lon:point.lon}; controller=new AbortController();const requestController=controller;
     const timeout=setTimeout(()=>requestController.abort(),18000);
     $('fetchWeather').disabled=true;$('weatherBadge').textContent='조회 중';

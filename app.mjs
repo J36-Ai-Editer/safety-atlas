@@ -1,3 +1,4 @@
+import {startSimulation} from './simulation-ui.mjs';
 import {startSpatial} from './spatial.mjs';
 import {assess,SOURCES,parseZones} from './engine.mjs';
 const $=id=>document.getElementById(id);
@@ -23,7 +24,7 @@ function renderPolicy(x){
  const ordered=[...DATA_NEEDS].sort((a,b)=>Number(priorities.includes(b.id))-Number(priorities.includes(a.id)));
  $('dataNeeds').innerHTML=ordered.map(d=>`<tr class="${priorities.includes(d.id)?'priority-row':''}"><td><strong>${escape(d.title)}</strong>${priorities.includes(d.id)?'<small>선택 지형 우선 확인</small>':''}</td><td>${escape(d.data)}</td><td>${escape(d.purpose)}</td><td>${escape(d.candidate)}</td><td><span class="data-state">${d.id==='weather'?'모델예보 별도 조회':'미연계'}</span></td></tr>`).join('');
 }
-let current,baseline=null,zones=[],spatial=null;
+let current,baseline=null,zones=[],spatial=null;const construction=startSimulation();
 const common={work:'towerInstall',mode:'demo',people:50,distance:250,speed:0.7,capacity:0.8,delay:2};
 const presets={
  coastal:{...common,name:'가덕도 해안 가상 현장',terrain:'coastal',gust:12,rain3:65,rain12:100,slope:5,elevation:3},
@@ -42,7 +43,7 @@ function render(){
   $('provenance').textContent=`자료 출처: ${x.dataSource} / 기준시각: ${x.observedAt?new Date(x.observedAt).toLocaleString('ko-KR'):'미입력'} / ${x.mode==='demo'?'가상 자료':age===null?'최신성 미확인':age<0?'미래시각 입력, 예보·관측 구분 확인':age>120?'2시간 초과 자료, 최신성 재확인 (교육용 표시 기준)':'최근 입력시각, 원천 진위는 미검증'}`;
  $('updateTime').textContent='계산 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
  $('attention').textContent=String(current.attention).padStart(2,'0');$('gaps').textContent=String(current.gaps).padStart(2,'0');
- $('cards').innerHTML=cards.map(c=>`<article class="risk-card"><div class="card-head"><h3>${escape(c.title)}</h3><span class="status ${c.status}">${statuses[c.status]}</span></div><h4>${escape(c.summary)}</h4>${c.reasons.map(r=>`<p>${escape(r)}</p>`).join('')}<p class="next">${c.actions.map(escape).join(' ')}</p><a href="#evidence" class="source-chip">근거 ${c.sources.map(escape).join(', ')}</a></article>`).join('');
+ $('cards').innerHTML=cards.map(c=>`<article class="risk-card"><div class="card-head"><h3>${escape(c.title)}</h3><span class="status ${c.status}">${statuses[c.status]}</span></div><h4>${escape(c.summary)}</h4><ul class="findings">${c.reasons.map(r=>`<li>${escape(r)}</li>`).join('')}</ul><div class="next"><ul>${c.actions.map(a=>`<li>${escape(a)}</li>`).join('')}</ul></div><a href="#evidence" class="source-chip">근거 ${c.sources.map(escape).join(', ')}</a></article>`).join('');
  const slope=x.terrain==='slope';const coastal=x.terrain==='coastal'||x.terrain==='river';
  $('landscape').innerHTML=`<svg viewBox="0 0 550 180" role="img" aria-label="${escape(labels[x.terrain])} 가상 개념도"><rect width="550" height="180" fill="#eef5f0"/><circle cx="440" cy="34" r="18" fill="#e6dba5"/><path d="M0 115 Q120 95 240 110 T550 109 V180 H0Z" fill="#d8e5d7"/><path d="${slope?'M0 140 L90 130 L220 55 L370 108 L550 125 V180 H0Z':coastal?'M0 118 L150 112 L250 126 L550 126 V180 H0Z':'M0 130 L550 130 V180 H0Z'}" fill="#91b2a0"/>${coastal?'<path d="M0 143 Q60 135 130 145 T280 144 V180 H0Z" fill="#78acb9"/>':''}<path d="M280 113 L325 113 L325 78 L306 65 L280 78Z" fill="#fff"/><path d="M330 128 L450 128" stroke="#fff" stroke-width="3" stroke-dasharray="8 5"/><text x="18" y="26" fill="#45675e" font-size="12">${escape(labels[x.terrain])} · 가상 단면</text><text x="350" y="153" fill="#274f42" font-size="11">대피경로 개념</text></svg>`;
  $('terrainQuestions').innerHTML=`<p><strong>${escape(labels[x.terrain])}에서 더 확인할 것</strong></p><p>${slope?'토질과 지하수, 강우 후 배수, 균열과 인접 작업의 영향을 확인합니다.':coastal?'조위 또는 하천수위와 현장 표고의 기준을 일치시키고, 배수시설과 지반조사 자료를 확인합니다.':'주변 지하공간과 배수 연결, 인접 건물과 보행자의 이동 경로를 확인합니다.'}</p>`;
@@ -69,7 +70,7 @@ $('sample').onclick=()=>{zones=[presets.coastal,presets.slope,presets.urban].map
 $('clearZones').onclick=()=>{zones=[];drawZones();};
 $('zoneRows').onclick=e=>{const b=e.target.closest('[data-zone]');if(b){fill(zones[Number(b.dataset.zone)]);$('overview').scrollIntoView();}};
 $('import').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>500000)throw new Error('JSON 파일은 500KB 이하만 가능합니다.');zones=parseZones(await f.text());$('zoneError').textContent='';drawZones();}catch(err){$('zoneError').textContent=err.message;}finally{e.target.value='';}};
-$('exportJson').onclick=handler(()=>{const a=validCurrent();download('safety-atlas-report.json',JSON.stringify({generatedAt:new Date().toISOString(),...a,weatherContext:spatial?.getForecast()??null,sources:SOURCES,zones:zones.map(assess)},null,2),'application/json');});
+$('exportJson').onclick=handler(()=>{const a=validCurrent();download('safety-atlas-report.json',JSON.stringify({generatedAt:new Date().toISOString(),...a,weatherContext:spatial?.getForecast()??null,constructionScenario:construction.getSnapshot(),sources:SOURCES,zones:zones.map(assess)},null,2),'application/json');});
 function csvCell(s){let t=String(s??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"';}
 $('exportCsv').onclick=handler(()=>{const a=validCurrent();const xs=zones.length?zones:[a.input];const rows=[['구역','지형','강풍','호우','자료 필요 영역','구분'],...xs.map(x=>{const y=assess(x);return [x.name,labels[x.terrain],y.cards[0].summary,y.cards[1].summary,y.gaps,x.mode==='demo'?'가상':'사용자 입력 미검증'];})];download('safety-atlas-zones.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');});
 $('print').onclick=()=>window.print();

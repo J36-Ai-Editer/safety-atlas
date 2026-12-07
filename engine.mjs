@@ -1,4 +1,4 @@
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 export const SOURCES = [
   {id:'law37',name:'산업안전보건기준에 관한 규칙 제37조',url:'https://law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1011851029',kind:'법령 참고',checked:'2026-12-07',scope:'타워크레인에 한정. 순간풍속 10m/s 초과는 설치·수리·점검·해체, 15m/s 초과는 운전작업 중지. 일반 크레인·고소작업에 같은 수치를 적용하지 않음. 기준 이하도 안전 승인이 아님.'},
   {id:'kma',name:'기상청 기상특보 기준',url:'https://www.weather.go.kr/wgis-nuri/html/map.html',kind:'특보 기준 참고',checked:'2026-12-07',scope:'호우 주의보는 3시간 60mm 또는 12시간 110mm 이상 예상, 경보는 3시간 90mm 또는 12시간 180mm 이상 예상. 이 화면은 사용자가 입력한 누적량 비교이며 공식 특보 발령·현장 작업 기준이 아님.'},
