@@ -1,0 +1,5 @@
+[
+ {"name":"해안 가상 구역 A","mode":"demo","terrain":"coastal","work":"towerInstall","gust":12,"rain3":65,"rain12":100,"slope":5,"elevation":3,"people":50,"distance":250,"speed":0.7,"capacity":0.8,"delay":2},
+ {"name":"사면 가상 구역 B","mode":"demo","terrain":"slope","work":"general","gust":6,"rain3":90,"rain12":185,"slope":32,"elevation":85,"people":30,"distance":400,"speed":0.5,"capacity":0.6,"delay":3},
+ {"name":"도심 가상 구역 C","mode":"demo","terrain":"urban","work":"towerOperate","gust":8,"rain3":20,"rain12":40,"slope":2,"elevation":20,"people":70,"distance":180,"speed":0.7,"capacity":1,"delay":2}
+]

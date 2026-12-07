@@ -1,0 +1,10 @@
+{
+  "name": "cheongchun-safety-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "공개 근거 기반 지역·지형 안전정보 교육 대시보드",
+  "scripts": {"start": "node server.mjs", "test": "node --test tests/*.test.mjs"},
+  "engines": {"node": ">=22"},
+  "license": "MIT"
+}
