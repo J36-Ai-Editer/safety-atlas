@@ -1,6 +1,6 @@
 {
   "name": "cheongchun-safety-atlas",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "공개 근거 기반 지역·지형 안전정보 교육 대시보드",

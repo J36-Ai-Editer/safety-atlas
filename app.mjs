@@ -1,7 +1,8 @@
-import {startGround} from './ground-ui.mjs?v=0.5';
-import {startSimulation} from './simulation-ui.mjs?v=0.5';
-import {startSpatial} from './spatial.mjs?v=0.5';
-import {assess,SOURCES,parseZones} from './engine.mjs?v=0.5';
+import {startOverview} from './overview-ui.mjs?v=0.6';
+import {startGround} from './ground-ui.mjs?v=0.6';
+import {startSimulation} from './simulation-ui.mjs?v=0.6';
+import {startSpatial} from './spatial.mjs?v=0.6';
+import {assess,SOURCES,parseZones} from './engine.mjs?v=0.6';
 const $=id=>document.getElementById(id);
 const fields=['name','terrain','mode','work','gust','rain3','rain12','slope','elevation','people','distance','speed','capacity','delay','lat','lon','dataSource','observedAt'];
 const labels={coastal:'해안·매립지',slope:'산지·사면',urban:'도심·평지',river:'하천 인접'};
@@ -25,7 +26,7 @@ function renderPolicy(x){
  const ordered=[...DATA_NEEDS].sort((a,b)=>Number(priorities.includes(b.id))-Number(priorities.includes(a.id)));
  $('dataNeeds').innerHTML=ordered.map(d=>`<tr class="${priorities.includes(d.id)?'priority-row':''}"><td><strong>${escape(d.title)}</strong>${priorities.includes(d.id)?'<small>선택 지형 우선 확인</small>':''}</td><td>${escape(d.data)}</td><td>${escape(d.purpose)}</td><td>${escape(d.candidate)}</td><td><span class="data-state">${d.id==='weather'?'모델예보 별도 조회':'미연계'}</span></td></tr>`).join('');
 }
-let current,baseline=null,zones=[],spatial=null;const ground=startGround();const construction=startSimulation();
+let current,baseline=null,zones=[],spatial=null;const ground=startGround();startOverview();const construction=startSimulation();
 const common={work:'towerInstall',mode:'demo',people:50,distance:250,speed:0.7,capacity:0.8,delay:2};
 const presets={
  coastal:{...common,name:'가덕도 해안 가상 현장',terrain:'coastal',gust:12,rain3:65,rain12:100,slope:5,elevation:3},
@@ -96,4 +97,4 @@ const coordinates=document.createElement('details');coordinates.innerHTML='<summ
 $('controls').insertBefore(coordinates,$('controls').querySelector('.help'));
 presets.coastal.name='가덕도동 참고점';presets.coastal.lat=35.0523784;presets.coastal.lon=128.8325071;presets.urban.lat=35.18;presets.urban.lon=128.1;presets.slope.lat=35.08;presets.slope.lon=128.03;
 if(location.hostname.endsWith('github.io')){$('ai').disabled=true;$('ai').title='GitHub Pages는 정적 데모입니다. 로컬 Node 서버에서 사용하세요.';}
-spatial=startSpatial({onLocation:location=>{const x=input();const measured=x.mode==='user'?{gust:'',rain3:'',rain12:'',slope:'',elevation:'',dataSource:'',observedAt:''}:{dataSource:'지명·지도 참고점 / 점검 수치는 가상 가정',observedAt:''};fill({...x,...location,...measured});}});fill(presets.coastal);drawZones();
+spatial=startSpatial({onLocation:location=>{const x=input();const measured=x.mode==='user'?{gust:'',rain3:'',rain12:'',slope:'',elevation:'',dataSource:'',observedAt:''}:{dataSource:'지명·지도 참고점 / 점검 수치는 가상 가정',observedAt:''};fill({...x,...location,...measured});}});fill(presets.coastal);drawZones();spatial.openMap();

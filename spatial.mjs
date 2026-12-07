@@ -1,4 +1,4 @@
-import { parseForecast, forecastURL } from './forecast.mjs?v=0.5';
+import { parseForecast, forecastURL } from './forecast.mjs?v=0.6';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PLACES = {
@@ -94,5 +94,5 @@ export function startSpatial({ onLocation }) {
       $('weatherBadge').textContent='조회 실패';$('weatherStatus').textContent=error.name==='AbortError'?'조회 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.':error.message+' · 모델 예보를 가져오지 못했습니다.';
     } finally { clearTimeout(timeout);if(requestRevision===revision)$('fetchWeather').disabled=false; }
   };
-  return {sync, getForecast:()=>forecast};
+  return {sync,openMap, getForecast:()=>forecast};
 }

@@ -1,4 +1,4 @@
-import {PUBLIC_GROUND} from './gadeok-data.mjs?v=0.5';
+import {PUBLIC_GROUND} from './gadeok-data.mjs?v=0.6';
 // Small, dependency-free mesh builder. Coordinates in metres; Y is up.
 export function buildGroundMesh(mode='pbd',h=26.95,cut=true,{spacing=1.5,diameter=1,dcmSpacing=2,pattern="triangle",drainWidth=.1,drainThickness=.004}={}){
  if(!['ground','pbd','dcm','airport','seabed'].includes(mode)||!Number.isFinite(h)||h<2||h>60)throw Error('모형 조건 오류');

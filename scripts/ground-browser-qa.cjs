@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const fs=require('fs');
 (async()=>{const {server}=await import('../server.mjs');await new Promise(r=>server.listen(4177,'127.0.0.1',r));const b=await chromium.launch({headless:true});const p=await b.newPage({viewport:{width:1500,height:1000},reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));try{
-await p.goto('http://127.0.0.1:4177/');await p.locator('#groundCanvas[data-faces]').waitFor();if(await p.locator('#simClay').inputValue()!=='26.95')throw Error('Published midpoint not applied');
+await p.route('https://tile.openstreetmap.org/**',r=>r.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#e5eef7"/></svg>'}));await p.goto('http://127.0.0.1:4177/');await p.locator('#groundCanvas[data-faces]').waitFor();if(await p.locator('#simClay').inputValue()!=='26.95')throw Error('Published midpoint not applied');
 await p.locator('[data-clay="37"]').click();if(await p.locator('#simClay').inputValue()!=='37')throw Error('Public scenario not applied');
 await p.locator('#simDay').evaluate(e=>{e.value='700';e.dispatchEvent(new Event('input',{bubbles:true}));});
 const before=await p.locator('#pbdResult').innerText();await p.locator('#pbdCh').fill('20');if(before===await p.locator('#pbdResult').innerText())throw Error('PBD sensitivity failed');

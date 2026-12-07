@@ -1,4 +1,4 @@
-import {GROUND_REFERENCES} from './gadeok-data.mjs?v=0.5';
+import {GROUND_REFERENCES} from './gadeok-data.mjs?v=0.6';
 // Educational small-strain 1D consolidation; not a calibrated project model.
 export const SIM_DEFAULTS = Object.freeze({clay:26.95,cv:10,mv:0.0003,fill:6,gamma:18,area:10000,lifts:6,interval:45,prep:60,delay:0,horizon:1800,drainage:'double'});
 export const SIM_SOURCES = [
