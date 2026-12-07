@@ -1,3 +1,4 @@
+if(window.self!==window.top)document.documentElement.classList.add('embedded-view');
 import {startOverview} from './overview-ui.mjs?v=0.6';
 import {startGround} from './ground-ui.mjs?v=0.6';
 import {startSimulation} from './simulation-ui.mjs?v=0.6';
