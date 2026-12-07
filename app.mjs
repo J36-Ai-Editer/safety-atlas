@@ -1,3 +1,4 @@
+import {startGround} from './ground-ui.mjs';
 import {startSimulation} from './simulation-ui.mjs';
 import {startSpatial} from './spatial.mjs';
 import {assess,SOURCES,parseZones} from './engine.mjs';
@@ -24,7 +25,7 @@ function renderPolicy(x){
  const ordered=[...DATA_NEEDS].sort((a,b)=>Number(priorities.includes(b.id))-Number(priorities.includes(a.id)));
  $('dataNeeds').innerHTML=ordered.map(d=>`<tr class="${priorities.includes(d.id)?'priority-row':''}"><td><strong>${escape(d.title)}</strong>${priorities.includes(d.id)?'<small>선택 지형 우선 확인</small>':''}</td><td>${escape(d.data)}</td><td>${escape(d.purpose)}</td><td>${escape(d.candidate)}</td><td><span class="data-state">${d.id==='weather'?'모델예보 별도 조회':'미연계'}</span></td></tr>`).join('');
 }
-let current,baseline=null,zones=[],spatial=null;const construction=startSimulation();
+let current,baseline=null,zones=[],spatial=null;const ground=startGround();const construction=startSimulation();
 const common={work:'towerInstall',mode:'demo',people:50,distance:250,speed:0.7,capacity:0.8,delay:2};
 const presets={
  coastal:{...common,name:'가덕도 해안 가상 현장',terrain:'coastal',gust:12,rain3:65,rain12:100,slope:5,elevation:3},
@@ -70,7 +71,7 @@ $('sample').onclick=()=>{zones=[presets.coastal,presets.slope,presets.urban].map
 $('clearZones').onclick=()=>{zones=[];drawZones();};
 $('zoneRows').onclick=e=>{const b=e.target.closest('[data-zone]');if(b){fill(zones[Number(b.dataset.zone)]);$('overview').scrollIntoView();}};
 $('import').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>500000)throw new Error('JSON 파일은 500KB 이하만 가능합니다.');zones=parseZones(await f.text());$('zoneError').textContent='';drawZones();}catch(err){$('zoneError').textContent=err.message;}finally{e.target.value='';}};
-$('exportJson').onclick=handler(()=>{const a=validCurrent();download('safety-atlas-report.json',JSON.stringify({generatedAt:new Date().toISOString(),...a,weatherContext:spatial?.getForecast()??null,constructionScenario:construction.getSnapshot(),sources:SOURCES,zones:zones.map(assess)},null,2),'application/json');});
+$('exportJson').onclick=handler(()=>{const a=validCurrent();download('safety-atlas-report.json',JSON.stringify({generatedAt:new Date().toISOString(),...a,weatherContext:spatial?.getForecast()??null,constructionScenario:construction.getSnapshot(),groundComparison:ground.snapshot(),sources:SOURCES,zones:zones.map(assess)},null,2),'application/json');});
 function csvCell(s){let t=String(s??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"';}
 $('exportCsv').onclick=handler(()=>{const a=validCurrent();const xs=zones.length?zones:[a.input];const rows=[['구역','지형','강풍','호우','자료 필요 영역','구분'],...xs.map(x=>{const y=assess(x);return [x.name,labels[x.terrain],y.cards[0].summary,y.cards[1].summary,y.gaps,x.mode==='demo'?'가상':'사용자 입력 미검증'];})];download('safety-atlas-zones.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');});
 $('print').onclick=()=>window.print();

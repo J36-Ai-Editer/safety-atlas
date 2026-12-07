@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PBD_EXAMPLE as drain,radialDegree,pbdDay,validatePbd,dcmGeometry} from '../improvement-model.mjs';
+import {SIM_DEFAULTS as p,simulateDay} from '../simulation-model.mjs';
+import {PUBLIC_GROUND as data} from '../gadeok-data.mjs';
+import {buildGroundMesh,meshToObj} from '../ground-mesh.mjs';
+test('공개 범위 중간값은 실측 평균과 구별하고 원문 페이지를 보존한다',()=>{assert.equal(p.clay,(data.clay.min+data.clay.max)/2);assert.equal(data.page,15);assert.equal(data.meanSeaLevelDL,.953);assert.equal(data.seabedDL.min,-20.9);});
+test('PBD는 시간 경과와 간격·Ch·저항에 맞춰 변하고 초기 배수는 0이다',()=>{assert.equal(radialDegree(drain,0),0);const u=radialDegree(drain,100);assert.ok(u>0&&u<1);assert.ok(radialDegree({...drain,spacing:2},100)<u);assert.ok(radialDegree({...drain,ch:20},100)>u);assert.ok(radialDegree({...drain,smear:4},100)<u);assert.ok(radialDegree({...drain,well:2},100)<u);assert.ok(Math.abs(radialDegree(drain,200)-radialDegree({...drain,ch:20},100))<1e-12);});
+test('단계 하중 PBD는 최종 1차 침하를 줄이지 않고 수직 해와 결합한다',()=>{const a=pbdDay(p,drain,700),b=simulateDay(p,700);assert.equal(a.finalUltimate,b.finalUltimate);assert.ok(a.settlement>=b.settlement);assert.ok(a.settlement<=a.finalUltimate);assert.equal(pbdDay(p,drain,0).degree,null);for(const s of a.steps)assert.ok(Math.abs(s.u-(1-(1-s.uv)*(1-s.ur)))<1e-12);assert.ok(Math.abs(a.remaining+a.settlement-b.ultimate)<1e-12);});
+test('PBD 근사식 적용범위와 빈 입력을 거부한다',()=>{assert.throws(()=>validatePbd({...drain,ch:''}));assert.throws(()=>validatePbd({...drain,spacing:.5,width:.3}));assert.throws(()=>radialDegree(drain,-1));});
+test('DCM은 독립 원형 정방형의 기하학만 출력하고 강도·침하를 만들지 않는다',()=>{const g=dcmGeometry(1,2);assert.equal(g.replacementRatio,Math.PI/16);assert.equal(g.settlement,null);assert.equal(g.strength,null);assert.throws(()=>dcmGeometry(3,2));});
+test('5종 3D 모형은 유한 좌표의 면을 갖고 OBJ는 유효한 정점을 참조한다',()=>{for(const mode of ['ground','pbd','dcm','airport','seabed']){const m=buildGroundMesh(mode,p.clay);assert.ok(m.faces.length>10);assert.ok(m.faces.every(f=>f.points.every(v=>v.every(Number.isFinite))));const obj=meshToObj(m);const vs=obj.split('\n').filter(l=>l.startsWith('v '));for(const f of obj.split('\n').filter(l=>l.startsWith('f ')))for(const i of f.slice(2).split(' ').map(Number))assert.ok(i>=1&&i<=vs.length);}assert.notEqual(buildGroundMesh('pbd',p.clay,true,{spacing:1}).faces.length,buildGroundMesh('pbd',p.clay,true,{spacing:2}).faces.length);});
