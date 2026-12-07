@@ -36,6 +36,7 @@ export function startSpatial({ onLocation }) {
       $('externalMap').hidden = true; return;
     }
     $('externalMap').hidden = false;
+    document.querySelectorAll('[data-place]').forEach(b=>{const place=PLACES[b.dataset.place];b.classList.toggle('selected',place.lat===lat&&place.lon===lon);});
     const changed = !point || point.lat !== lat || point.lon !== lon;
     point = { lat, lon, name:input.name };
     $('mapLocation').textContent = input.name;
@@ -83,7 +84,7 @@ export function startSpatial({ onLocation }) {
       forecast=result;
       $('weatherTemp').textContent=number(result.temperature);$('weatherGust').textContent=number(result.gust);
       $('weatherRain3').textContent=number(result.rain3);$('weatherRain12').textContent=number(result.rain12);$('modelElevation').textContent=number(result.grid.elevation,0);
-      $('weatherTime').textContent=`${hour(result.rows[0].time)} 종료 1시간 구간`;
+      $('weatherTime').textContent=`${hour(result.rows[0].time-3600000)}–${hour(result.rows[0].time)} 구간`;
       $('weatherBadge').textContent='모델 예보';
       $('weatherStatus').textContent=`조회 ${new Date(result.retrievedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} · 모델 격자 ${number(result.grid.lat,4)}, ${number(result.grid.lon,4)}. 10m 높이의 구간 최대돌풍이며 현장 작업 높이의 측정값이 아닙니다. 점검 입력은 유지됩니다.`;
       const maxRain=Math.max(1,...result.rows.map(r=>r.precipitation??0));

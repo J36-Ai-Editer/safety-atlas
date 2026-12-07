@@ -6,7 +6,7 @@ const root=new URL('./',import.meta.url);
 const port=Number(process.env.PORT||4173);
 const files=new Map([['/','index.html'],['/index.html','index.html'],['/app.mjs','app.mjs'],['/engine.mjs','engine.mjs'],['/styles.css','styles.css'],['/spatial.mjs','spatial.mjs'],['/forecast.mjs','forecast.mjs'],['/examples/zones.json','examples/zones.json']]);
 for(const name of ['leaflet.js','leaflet.css'])files.set('/vendor/'+name,'vendor/'+name);
-for(const name of ['safety-mark.svg','cheongchun-logo.svg','warm-ai-logo.svg','dashboard.png'])files.set('/assets/'+name,'assets/'+name);
+for(const name of ['safety-mark.svg','cheongchun-logo.svg','warm-ai-logo.svg','ccer-logo.png','dashboard.png'])files.set('/assets/'+name,'assets/'+name);
 const mime={svg:'image/svg+xml',png:'image/png',js:'text/javascript; charset=utf-8',html:'text/html; charset=utf-8',mjs:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json; charset=utf-8'};
 const json=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(obj));};
 export const server=http.createServer(async(req,res)=>{
