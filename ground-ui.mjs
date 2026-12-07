@@ -1,7 +1,7 @@
-import {PUBLIC_GROUND as data,GROUND_REFERENCES} from './gadeok-data.mjs';
-import {PBD_EXAMPLE,validatePbd,pbdDay,dcmGeometry} from './improvement-model.mjs';
-import {buildGroundMesh,meshToObj,startMeshViewer} from './ground-mesh.mjs';
-import {simulateDay,simulationSeries,SIM_DEFAULTS} from './simulation-model.mjs';
+import {PUBLIC_GROUND as data,GROUND_REFERENCES} from './gadeok-data.mjs?v=0.5';
+import {PBD_EXAMPLE,validatePbd,pbdDay,dcmGeometry} from './improvement-model.mjs?v=0.5';
+import {buildGroundMesh,meshToObj,startMeshViewer} from './ground-mesh.mjs?v=0.5';
+import {simulateDay,simulationSeries,SIM_DEFAULTS} from './simulation-model.mjs?v=0.5';
 const $=id=>document.getElementById(id),fmt=(n,d=1)=>n.toLocaleString('ko-KR',{maximumFractionDigits:d});
 const download=(name,content,type)=>{const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 export function startGround(){

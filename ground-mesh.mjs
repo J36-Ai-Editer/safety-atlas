@@ -1,4 +1,4 @@
-import {PUBLIC_GROUND} from './gadeok-data.mjs';
+import {PUBLIC_GROUND} from './gadeok-data.mjs?v=0.5';
 // Small, dependency-free mesh builder. Coordinates in metres; Y is up.
 export function buildGroundMesh(mode='pbd',h=26.95,cut=true,{spacing=1.5,diameter=1,dcmSpacing=2,pattern="triangle",drainWidth=.1,drainThickness=.004}={}){
  if(!['ground','pbd','dcm','airport','seabed'].includes(mode)||!Number.isFinite(h)||h<2||h>60)throw Error('모형 조건 오류');
@@ -28,13 +28,13 @@ export function buildGroundMesh(mode='pbd',h=26.95,cut=true,{spacing=1.5,diamete
   box(-1870,6,400,120,85,80,'#ecf2f2','tower');
   for(let i=0;i<9;i++){const x=-2250+i*55,z=-400+i*180;cylinder(x,z,230,-20,170+(i%3)*110,'#57886c','terrain_concept');}
  }else{
-  const width=24,depth=18,soilDepth=cut?depth/2:depth;
-  box(-12,-h-3,-9,24,3,18,'#718597','base_concept');
-  box(-12,-h,-9,width,h,soilDepth,'#bc9a78','clay');
-  box(-12,0,-9,width,.5,soilDepth,'#c5d6df','drainage_blanket_concept');
-  box(-12,.5,-9,width,1.2,soilDepth,'#dfc198','fill_concept');
+  const width=mode==='dcm'?Math.min(24,dcmSpacing*16):24,depth=mode==='dcm'?Math.min(18,dcmSpacing*12):18,soilDepth=cut?depth/2:depth,xmin=-width/2,zmin=-depth/2;
+  box(xmin,-h-3,zmin,width,3,depth,'#718597','base_concept');
+  box(xmin,-h,zmin,width,h,soilDepth,'#bc9a78','clay');
+  box(xmin,0,zmin,width,.5,soilDepth,'#c5d6df','drainage_blanket_concept');
+  box(xmin,.5,zmin,width,1.2,soilDepth,'#dfc198','fill_concept');
   if(mode==='pbd'){const dz=pattern==='triangle'?spacing*Math.sqrt(3)/2:spacing;let row=0;for(let z=-8;z<9;z+=dz,row++)for(let x=-11+(pattern==='triangle'&&row%2?spacing/2:0);x<12;x+=spacing)box(x,-h,z,drainWidth,h+.4,drainThickness,'#29bfcc','pbd');}
-  if(mode==='dcm')for(let x=-11;x<12;x+=dcmSpacing)for(let z=-8;z<9;z+=dcmSpacing)cylinder(x,z,diameter/2,-h,h+.4,'#8bbcd4','dcm');
+  if(mode==='dcm')for(let x=xmin+dcmSpacing/2;x<width/2;x+=dcmSpacing)for(let z=zmin+dcmSpacing/2;z<depth/2;z+=dcmSpacing)cylinder(x,z,diameter/2,-h,h+.4,'#8bbcd4','dcm');
  }
  return {faces,mode,clay:h,units:'m',scope:mode==='airport'?'Runway dimensions from published plan; all other layout geometry conceptual':'Clay thickness scenario only; geometry not a georeferenced borehole model'};
 }

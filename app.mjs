@@ -1,7 +1,7 @@
-import {startGround} from './ground-ui.mjs';
-import {startSimulation} from './simulation-ui.mjs';
-import {startSpatial} from './spatial.mjs';
-import {assess,SOURCES,parseZones} from './engine.mjs';
+import {startGround} from './ground-ui.mjs?v=0.5';
+import {startSimulation} from './simulation-ui.mjs?v=0.5';
+import {startSpatial} from './spatial.mjs?v=0.5';
+import {assess,SOURCES,parseZones} from './engine.mjs?v=0.5';
 const $=id=>document.getElementById(id);
 const fields=['name','terrain','mode','work','gust','rain3','rain12','slope','elevation','people','distance','speed','capacity','delay','lat','lon','dataSource','observedAt'];
 const labels={coastal:'해안·매립지',slope:'산지·사면',urban:'도심·평지',river:'하천 인접'};

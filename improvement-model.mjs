@@ -1,4 +1,4 @@
-import {validateSimulation,liftSchedule,degreeOfConsolidation} from './simulation-model.mjs';
+import {validateSimulation,liftSchedule,degreeOfConsolidation} from './simulation-model.mjs?v=0.5';
 export const PBD_EXAMPLE=Object.freeze({spacing:1.5,ch:10,width:.1,thickness:.004,smear:2,well:0,pattern:'triangle'});
 export function validatePbd(raw){
  const out={};

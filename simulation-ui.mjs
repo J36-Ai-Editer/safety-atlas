@@ -1,4 +1,4 @@
-import {SIM_DEFAULTS,SIM_SOURCES,validateSimulation,simulateDay,simulationSeries} from './simulation-model.mjs';
+import {SIM_DEFAULTS,SIM_SOURCES,validateSimulation,simulateDay,simulationSeries} from './simulation-model.mjs?v=0.5';
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const keys=Object.keys(SIM_DEFAULTS), id=k=>'sim'+k[0].toUpperCase()+k.slice(1);
 const fmt=(n,d=1)=>Number(n).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
