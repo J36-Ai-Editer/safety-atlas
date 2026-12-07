@@ -1,8 +1,8 @@
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 export const SOURCES = [
   {id:'law37',name:'산업안전보건기준에 관한 규칙 제37조',url:'https://law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1011851029',kind:'법령 참고',checked:'2026-12-07',scope:'타워크레인에 한정. 순간풍속 10m/s 초과는 설치·수리·점검·해체, 15m/s 초과는 운전작업 중지. 일반 크레인·고소작업에 같은 수치를 적용하지 않음. 기준 이하도 안전 승인이 아님.'},
   {id:'kma',name:'기상청 기상특보 기준',url:'https://www.weather.go.kr/wgis-nuri/html/map.html',kind:'특보 기준 참고',checked:'2026-12-07',scope:'호우 주의보는 3시간 60mm 또는 12시간 110mm 이상 예상, 경보는 3시간 90mm 또는 12시간 180mm 이상 예상. 이 화면은 사용자가 입력한 누적량 비교이며 공식 특보 발령·현장 작업 기준이 아님.'},
-  {id:'scenario',name:'청춘어람 교육 시나리오 v0.1',url:null,kind:'가정·체크리스트',checked:'2026-12-07',scope:'지형별 질문과 단순 대피 계산은 교육용 가정이다. 침수·붕괴·지반침하 확률이나 안전등급을 산정하지 않음. 전문가 검토 전.'}
+  {id:'scenario',name:'안전.net 교육 시나리오 v0.1',url:null,kind:'가정·체크리스트',checked:'2026-12-07',scope:'지형별 질문과 단순 대피 계산은 교육용 가정이다. 침수·붕괴·지반침하 확률이나 안전등급을 산정하지 않음. 전문가 검토 전.'}
 ];
 const ranges={gust:[0,100],rain3:[0,1500],rain12:[0,3000],slope:[0,90],elevation:[-500,9000],people:[1,100000],distance:[0,100000],speed:[0.05,5],capacity:[0.01,1000],delay:[0,1440],lat:[-90,90],lon:[-180,180]};
 export const TERRAINS=['coastal','slope','urban','river'];

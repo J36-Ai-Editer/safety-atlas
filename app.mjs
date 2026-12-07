@@ -1,3 +1,4 @@
+import {startSpatial} from './spatial.mjs';
 import {assess,SOURCES,parseZones} from './engine.mjs';
 const $=id=>document.getElementById(id);
 const fields=['name','terrain','mode','work','gust','rain3','rain12','slope','elevation','people','distance','speed','capacity','delay','lat','lon','dataSource','observedAt'];
@@ -20,9 +21,9 @@ function renderPolicy(x){
  $('priorityData').textContent=priorityText[x.terrain];
  const priorities=PRIORITIES[x.terrain];
  const ordered=[...DATA_NEEDS].sort((a,b)=>Number(priorities.includes(b.id))-Number(priorities.includes(a.id)));
- $('dataNeeds').innerHTML=ordered.map(d=>`<tr class="${priorities.includes(d.id)?'priority-row':''}"><td><strong>${escape(d.title)}</strong>${priorities.includes(d.id)?'<small>선택 지형 우선 확인</small>':''}</td><td>${escape(d.data)}</td><td>${escape(d.purpose)}</td><td>${escape(d.candidate)}</td><td><span class="data-state">미연계</span></td></tr>`).join('');
+ $('dataNeeds').innerHTML=ordered.map(d=>`<tr class="${priorities.includes(d.id)?'priority-row':''}"><td><strong>${escape(d.title)}</strong>${priorities.includes(d.id)?'<small>선택 지형 우선 확인</small>':''}</td><td>${escape(d.data)}</td><td>${escape(d.purpose)}</td><td>${escape(d.candidate)}</td><td><span class="data-state">${d.id==='weather'?'모델예보 별도 조회':'미연계'}</span></td></tr>`).join('');
 }
-let current,baseline=null,zones=[];
+let current,baseline=null,zones=[],spatial=null;
 const common={work:'towerInstall',mode:'demo',people:50,distance:250,speed:0.7,capacity:0.8,delay:2};
 const presets={
  coastal:{...common,name:'가덕도 해안 가상 현장',terrain:'coastal',gust:12,rain3:65,rain12:100,slope:5,elevation:3},
@@ -35,8 +36,8 @@ function fill(x){for(const k of fields){const val=x[k]??'';$(k).value=k==='obser
 function render(){
  try{current=assess(input());$('error').textContent='';}catch(e){current=null;$('error').textContent=e.message;$('regionTitle').textContent='입력 오류 — 결과 보류';$('briefRegion').textContent='입력값 확인 필요';$('briefTerrain').textContent='결과 보류';$('priorityData').textContent='지역·지형과 숫자 입력을 수정해 주세요.';$('dataNeeds').innerHTML='<tr><td colspan="5">입력 오류로 지형별 제안을 보류합니다.</td></tr>';$('attention').textContent='—';$('gaps').textContent='—';$('cards').innerHTML='<article class="risk-card"><h3>입력값을 수정하세요</h3><p>이전 조건의 점검 결과를 표시하지 않습니다.</p></article>';$('evacuation').textContent='입력 오류로 계산을 보류합니다.';$('aiText').textContent='';return;}
  $('aiText').textContent='';$('aiStatus').textContent='AI 미사용 · 현재 판정은 공개 규칙과 교육용 가정에 기반합니다.';
- const {input:x,cards,evacuation:e}=current;renderPolicy(x);
- $('dataBadge').textContent=x.mode==='demo'?'가상 시나리오':'사용자 제공값 · 미검증';$('regionTitle').textContent=x.name;
+ const {input:x,cards,evacuation:e}=current;renderPolicy(x);spatial?.sync(x,zones);
+ $('dataBadge').textContent=x.mode==='demo'?'점검 입력 · 가상 조건':'점검 입력 · 사용자값';$('regionTitle').textContent=x.name;
   const age=x.observedAt?(Date.now()-Date.parse(x.observedAt))/60000:null;
   $('provenance').textContent=`자료 출처: ${x.dataSource} / 기준시각: ${x.observedAt?new Date(x.observedAt).toLocaleString('ko-KR'):'미입력'} / ${x.mode==='demo'?'가상 자료':age===null?'최신성 미확인':age<0?'미래시각 입력, 예보·관측 구분 확인':age>120?'2시간 초과 자료, 최신성 재확인 (교육용 표시 기준)':'최근 입력시각, 원천 진위는 미검증'}`;
  $('updateTime').textContent='계산 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
@@ -49,7 +50,7 @@ function render(){
  if(baseline){$('comparison').textContent=e?`저장 기준 ${baseline.total.toFixed(1)}분 → 현재 ${e.total.toFixed(1)}분 / 차이 ${(e.total-baseline.total).toFixed(1)}분. 단순 계산값의 비교입니다.`:'현재 대피 입력 부족으로 비교할 수 없습니다.';}
 }
 function validCurrent(){render();if(!current)throw new Error('입력값을 먼저 수정하세요.');return current;}
-function drawZones(){
+function drawZones(){spatial?.sync(current?.input??{},zones);
  $('zoneRows').innerHTML=zones.length?zones.map((x,i)=>{const a=assess(x);return `<tr><td>${escape(x.name)}</td><td>${labels[x.terrain]}</td><td>${escape(a.cards[0].summary)}</td><td>${escape(a.cards[1].summary)}</td><td>전문자료 필요</td><td><button class="quiet" data-zone="${i}">불러오기</button></td></tr>`;}).join(''):'<tr><td colspan="6">등록된 구역이 없습니다. 현재 조건을 추가해 보세요.</td></tr>';
  const points=zones.map((x,i)=>({...x,i})).filter(x=>x.lat!==null&&x.lat!==undefined&&x.lon!==null&&x.lon!==undefined);
  if(!points.length){$('zoneMap').innerHTML='<p class="help">좌표를 입력한 구역을 추가하면 위치 비교도를 표시합니다. 배경지도나 위험지도는 자동 조회하지 않습니다.</p>';return;}
@@ -68,16 +69,16 @@ $('sample').onclick=()=>{zones=[presets.coastal,presets.slope,presets.urban].map
 $('clearZones').onclick=()=>{zones=[];drawZones();};
 $('zoneRows').onclick=e=>{const b=e.target.closest('[data-zone]');if(b){fill(zones[Number(b.dataset.zone)]);$('overview').scrollIntoView();}};
 $('import').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>500000)throw new Error('JSON 파일은 500KB 이하만 가능합니다.');zones=parseZones(await f.text());$('zoneError').textContent='';drawZones();}catch(err){$('zoneError').textContent=err.message;}finally{e.target.value='';}};
-$('exportJson').onclick=handler(()=>{const a=validCurrent();download('safety-atlas-report.json',JSON.stringify({generatedAt:new Date().toISOString(),...a,sources:SOURCES,zones:zones.map(assess)},null,2),'application/json');});
+$('exportJson').onclick=handler(()=>{const a=validCurrent();download('safety-atlas-report.json',JSON.stringify({generatedAt:new Date().toISOString(),...a,weatherContext:spatial?.getForecast()??null,sources:SOURCES,zones:zones.map(assess)},null,2),'application/json');});
 function csvCell(s){let t=String(s??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"';}
 $('exportCsv').onclick=handler(()=>{const a=validCurrent();const xs=zones.length?zones:[a.input];const rows=[['구역','지형','강풍','호우','자료 필요 영역','구분'],...xs.map(x=>{const y=assess(x);return [x.name,labels[x.terrain],y.cards[0].summary,y.cards[1].summary,y.gaps,x.mode==='demo'?'가상':'사용자 입력 미검증'];})];download('safety-atlas-zones.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');});
 $('print').onclick=()=>window.print();
 $('exportBrief').onclick=handler(()=>{const a=validCurrent(),x=a.input;const memo=[
- '안전이음 / 국회 검토 메모 (협의 전 초안)',
+ '안전.net / 국회 검토 메모 (협의 전 초안)',
  '생성시각: '+new Date().toLocaleString('ko-KR'),
  '선택 지역: '+x.name+' / '+labels[x.terrain],
  '자료 구분: '+(x.mode==='demo'?'교육용 가정':'사용자 제공값·미검증'),
- '공식 데이터 미연계 / 전문가 검증 미실시',
+ '배경지도·모델예보 조회 가능 / 현장 계측 미확보 / 전문가 검증 미실시',
  '', '검토 제안: 자료 공개 범위·갱신 체계 확인 / 전문가 검토 / 주민 사용성 평가',
  '', '선택 지형 우선 자료:',priorityText[x.terrain],
  '', '자료 연계 검토 목록:',...DATA_NEEDS.map(d=>d.title+' — '+d.data+'\n활용 검토: '+d.purpose+'\n협의 후보: '+d.candidate+' (보유·권한·공개 여부 미확인)'),
@@ -91,6 +92,6 @@ $('sources').innerHTML='<p id="provenance" class="provenance"></p>'+SOURCES.map(
 $('ai').onclick=async()=>{const b=$('ai');try{const a=validCurrent();b.disabled=true;$('aiStatus').textContent='로컬 AI 연결 확인 중…';const snapshot=JSON.stringify(a.input);const res=await fetch('/api/explain',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a.input)});const data=await res.json();if(!res.ok)throw new Error(data.error||'AI 서버 연결 실패');if(snapshot!==JSON.stringify(assess(input()).input))throw new Error('입력이 변경되어 이전 AI 설명을 표시하지 않았습니다. 다시 요청하세요.');$('aiText').textContent=data.text;$('aiStatus').textContent=`로컬 AI ${data.model} · 미검증 설명, 위 규칙 판정이 우선합니다.`;}catch(e){$('aiStatus').textContent='AI 미사용: '+e.message;}finally{b.disabled=false;}};
 const coordinates=document.createElement('details');coordinates.innerHTML='<summary>좌표와 자료 이력 입력</summary><div class="row"><label>위도<input id="lat" type="number" min="-90" max="90" step="0.00001" placeholder="선택"></label><label>경도<input id="lon" type="number" min="-180" max="180" step="0.00001" placeholder="선택"></label></div><label>자료 출처<input id="dataSource" maxlength="240" placeholder="예: 현장 측정 기록 / 교육 가정"></label><label>자료 기준시각<input id="observedAt" type="datetime-local"></label><p class="help">좌표는 위치 비교에만 사용합니다. 실제 지형이나 위험도를 자동 추출하지 않습니다.</p>';
 $('controls').insertBefore(coordinates,$('controls').querySelector('.help'));
-presets.coastal.lat=35.02;presets.coastal.lon=128.83;presets.urban.lat=35.18;presets.urban.lon=128.1;presets.slope.lat=35.08;presets.slope.lon=128.03;
+presets.coastal.name='가덕도동 참고점';presets.coastal.lat=35.0523784;presets.coastal.lon=128.8325071;presets.urban.lat=35.18;presets.urban.lon=128.1;presets.slope.lat=35.08;presets.slope.lon=128.03;
 if(location.hostname.endsWith('github.io')){$('ai').disabled=true;$('ai').title='GitHub Pages는 정적 데모입니다. 로컬 Node 서버에서 사용하세요.';}
-fill(presets.coastal);drawZones();
+spatial=startSpatial({onLocation:location=>{const x=input();const measured=x.mode==='user'?{gust:'',rain3:'',rain12:'',slope:'',elevation:'',dataSource:'',observedAt:''}:{dataSource:'지명·지도 참고점 / 점검 수치는 가상 가정',observedAt:''};fill({...x,...location,...measured});}});fill(presets.coastal);drawZones();

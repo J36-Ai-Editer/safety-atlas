@@ -35,3 +35,9 @@
 ## 국민안전24 화면 참고 (2026-12-07 개편)
 
 https://www.safekorea.go.kr/safekorea-kor/main/main.do 의 실제 공개 화면을 확인했습니다. 흰색·파란색 정보 카드, 수평 내비게이션, 상단 두 열의 요약과 원형 빠른메뉴 구조를 참고했습니다. 서비스 명칭·정부 로고·인증·재난문자·뉴스 콘텐츠는 복제하지 않았습니다. 실제 상황 알림 대신 정책 제안과 시제품 자료 상태를 배치했습니다. 기관 후보는 협의 전 제안으로 표시합니다.
+
+## D1V3와 공개 데이터 연계 (v0.3)
+
+사용자가 제공한 노션 D1V3 통합안과 기존 포트폴리오의 실제 화면을 확인하고, 지도·정보공백·다음 행동을 분리하는 설계 원리를 적용했습니다. 교통약자 접근성 점수와 프로젝트 데이터는 가져오지 않았습니다. 국민안전24를 참고한 흰색·파란색 카드와 함께 D1V3의 좌측 메뉴·중앙 지도·우측 상세 배치를 결합했습니다.
+
+Open-Meteo 모델 예보는 https://open-meteo.com/en/docs 를 기준으로 시간·단위와 누적 구간을 처리합니다. Leaflet(https://leafletjs.com/)과 OpenStreetMap(https://www.openstreetmap.org/copyright)은 사용자가 열 때만 지도를 표시하고 https://operations.osmfoundation.org/policies/tiles/ 를 준수하도록 자동 검증에서 타일 요청을 모의 처리합니다.
